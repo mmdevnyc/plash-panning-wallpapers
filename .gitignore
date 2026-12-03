@@ -5,6 +5,7 @@ test-results/
 converted/
 images/
 photos/
+graphify-out/
 
 # User-specific local files
 index.personal.html
