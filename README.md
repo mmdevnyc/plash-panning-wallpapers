@@ -20,6 +20,9 @@ live-walls/
 ├── night.txt               # Source-of-truth list for nighttime wallpapers
 ├── sync_day_night.sh       # Synchronizer updating HTML day/night arrays
 ├── add_walls.sh            # Ingestion tool converting images to 5K WebP
+├── benchmark_load.py       # macOS live Plash/WebKit system-load benchmark
+├── PIPELINE.md             # Detailed ingestion & deck-interleaving reference
+├── BENCHMARKS.md           # Recorded CPU/memory & FPS sweep benchmarks
 └── converted/              # Optimized Retina 5K WebP wallpapers
     ├── photo1.webp
     ├── photo2.webp
@@ -35,7 +38,7 @@ Simply run the included `add_walls.sh` tool:
 * Or pass them directly: `./add_walls.sh ~/Downloads/*.jpg`
 * The tool automatically optimizes each photo to Retina 5K WebP, clamps excessive dimensions to protect WebKit memory, decodes AVIF/HEIC/TIFF/BMP cleanly through macOS `sips`, strips metadata, and automatically synchronizes them into `index.html`.
 
-*(To re-index existing wallpapers without adding new files, run `./sync_day_night.sh` or `./add_walls.sh --sync`)*
+*(To re-index existing wallpapers without adding new files, run `./sync_day_night.sh` or `./add_walls.sh --sync`. See [`PIPELINE.md`](PIPELINE.md) for the full ingestion, normalization, and deck-interleaving reference.)*
 
 ### 5. Set as Wallpaper in Plash
 1. Click the **Plash icon** in your macOS menu bar.
@@ -134,6 +137,7 @@ To run the entire test suite:
    - Asserts the active wallpaper element completely envelops the viewport ($vw \times vh$) at all points along its 60s trajectory with zero edge runoff or desktop exposure.
    - Inspects physical edge pixels with Pillow to verify 100% opacity and absence of transparent borders.
    - Runs a 5,000-iteration Monte Carlo simulation inside WebKit proving zero boundary breaches across extreme aspect ratios (4:3, 3:2, 16:9, 21:9, 3:1 panoramas, and portrait).
+   - Verifies `.layer` uses smooth GPU `image-rendering: auto` (without `-webkit-optimize-contrast`) while preserving GPU layer promotion, `object-fit: cover`, and active panning animations.
 2. **Kinematic Drift Velocity (`test_kinetics_speed.py`)**:
    - Inspects the Web Animations API keyframes to assert constant visual speed stays between $3.0$ and $5.0\text{ px/s}$.
    - Verifies camera drift vectors span all four quadrants of the 360-degree compass.
@@ -154,6 +158,9 @@ To run the entire test suite:
    - Tests WebKit appearance mode emulation (Light mode strictly serves `dayImages`, Dark mode strictly serves `nightImages`).
    - Tests live runtime appearance switching (`switchThemeDeck`).
    - Tests night deck full rotation and boundary deduplication.
+7. **Performance Optimization & Benchmark Parsing (`test_performance_opt.py`, `test_benchmark_load.py`)**:
+   - Verifies 15fps `SceneOpticalLens` throttling, `visibilitychange` loop suspension/resume, canvas retention, and static/motion pixel parity.
+   - Verifies `benchmark_load.py` memory unit parsing and `top` warm-up-tick filtering/aggregation.
 
 ### Live macOS System Load Benchmark (`benchmark_load.py`)
 To measure actual CPU (%) and memory (MB) across the live `Plash` app and its `WebKit` helper processes (`WebKit.GPU`, `WebKit.WebContent`) across different branches or versions:
@@ -162,6 +169,7 @@ To measure actual CPU (%) and memory (MB) across the live `Plash` app and its `W
 ./benchmark_load.py -n 20 --json report.json
 ```
 - Uses macOS `top` (skipping the uninitialized warm-up tick) and tags output with the active git branch, commit SHA, and macOS appearance mode.
+- See [`BENCHMARKS.md`](BENCHMARKS.md) for recorded live Plash measurements, cross-version WebKit comparisons, and the `15 fps` / `8 fps` / `5 fps` sweep.
 
 
 
