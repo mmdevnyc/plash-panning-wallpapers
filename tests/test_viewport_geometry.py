@@ -114,3 +114,34 @@ def test_dynamic_minimum_zoom_monte_carlo_in_webkit(page):
     }""")
     
     assert results == 0, f"Monte Carlo simulation found {results} boundary breaches!"
+
+def test_layer_uses_smooth_gpu_image_rendering_and_preserves_panning(page):
+    """
+    Verifies that .layer does not use -webkit-optimize-contrast / pixelated / crisp-edges
+    (which cause blocky aliasing in WebKit), while preserving GPU layer promotion,
+    object-fit cover, and dynamic panning animations.
+    """
+    page.wait_for_selector("#layerA.active", timeout=5000)
+    page.wait_for_function("() => document.getElementById('layerA').getAnimations().length > 0")
+
+    styles = page.evaluate("""() => {
+        const el = document.getElementById('layerA');
+        const cs = window.getComputedStyle(el);
+        return {
+            imageRendering: cs.imageRendering,
+            willChange: cs.willChange,
+            backfaceVisibility: cs.backfaceVisibility || cs.webkitBackfaceVisibility,
+            objectFit: cs.objectFit,
+            animCount: el.getAnimations().length,
+            hasDayNight: Array.isArray(dayImages) && Array.isArray(nightImages) && dayImages.length > 0 && nightImages.length > 0
+        };
+    }""")
+
+    assert styles["imageRendering"] == "auto", (
+        f"Expected smooth 'auto' image-rendering, got '{styles['imageRendering']}'"
+    )
+    assert "transform" in styles["willChange"] and "opacity" in styles["willChange"]
+    assert styles["backfaceVisibility"] == "hidden"
+    assert styles["objectFit"] == "cover"
+    assert styles["animCount"] > 0
+    assert styles["hasDayNight"] is True

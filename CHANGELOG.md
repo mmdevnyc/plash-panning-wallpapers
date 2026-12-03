@@ -1,3 +1,13 @@
+### [2026-12-02] Smooth GPU Image Filtering & Rendering Regression Test
+- **Scope:** `index.html`, `index.personal.html`, `tests/test_viewport_geometry.py`, `CHANGELOG.md`
+- **State Changes:**
+  1. **Removed `-webkit-optimize-contrast`**: Removed `image-rendering: -webkit-optimize-contrast;` from `.layer` in `index.html` and `index.personal.html`. WebKit now uses default `image-rendering: auto` (hardware-accelerated smooth GPU texture filtering) instead of crisp-edges/nearest-neighbor scaling, eliminating blocky micro-aliasing during fractional Ken Burns sizing and subpixel `translate3d` pans.
+  2. **Preserved Performance & Deck Logic**: Retained `will-change: transform, opacity`, `backface-visibility: hidden`, `object-fit: cover`, and all day/night deck selection logic without modification.
+  3. **Automated Regression Test (`tests/test_viewport_geometry.py`)**: Added `test_layer_uses_smooth_gpu_image_rendering_and_preserves_panning` verifying computed `imageRendering === "auto"`, GPU promotion properties, active panning animations, and `dayImages`/`nightImages` availability.
+- **Dependencies Introduced/Modified:** None
+- **Side Effects / Boundaries:** Zero impact on WebP assets, dynamic pan math, or day/night wallpaper selection.
+- **Verification Token:** 26/26 automated tests passing across 7 test suites in 13.81s.
+
 ### [2026-11-10] Day/Night Appearance Deck Synchronization & WebKit Media Queries
 - **Scope:** `sync_day_night.py`, `sync_day_night.sh`, `add_walls.sh`, `index.html`, `index.personal.html`, `tests/test_day_night_theme.py`
 - **State Changes:**
