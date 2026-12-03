@@ -155,5 +155,13 @@ To run the entire test suite:
    - Tests live runtime appearance switching (`switchThemeDeck`).
    - Tests night deck full rotation and boundary deduplication.
 
+### Live macOS System Load Benchmark (`benchmark_load.py`)
+To measure actual CPU (%) and memory (MB) across the live `Plash` app and its `WebKit` helper processes (`WebKit.GPU`, `WebKit.WebContent`) across different branches or versions:
+```bash
+./benchmark_load.py                  # 10 samples at 1s intervals
+./benchmark_load.py -n 20 --json report.json
+```
+- Uses macOS `top` (skipping the uninitialized warm-up tick) and tags output with the active git branch, commit SHA, and macOS appearance mode.
+
 
 

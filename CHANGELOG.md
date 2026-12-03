@@ -1,3 +1,12 @@
+### [2026-12-02] macOS System Load Benchmark Script (`benchmark_load.py`)
+- **Scope:** `benchmark_load.py`, `tests/test_benchmark_load.py`, `README.md`, `CHANGELOG.md`
+- **State Changes:**
+  1. **Live macOS System Load Benchmark (`benchmark_load.py`)**: Added standalone CLI benchmark sampling live `%CPU` and `MEM` across `Plash`, `com.apple.WebKit.GPU`, and `com.apple.WebKit.WebContent` via macOS `top` (skipping the warm-up tick), reporting mean/median/max CPU and memory along with git branch/commit and appearance mode, plus optional `--json` export for cross-version comparison.
+  2. **Unit Tests (`tests/test_benchmark_load.py`)**: Added 2 deterministic tests covering `top` memory unit parsing (`K`/`M`/`G`) and multi-tick warm-up-skip aggregation.
+- **Dependencies Introduced/Modified:** None (Python stdlib + macOS `top`/`ps`)
+- **Side Effects / Boundaries:** Read-only process sampling; no changes to runtime HTML/JS or wallpaper assets.
+- **Verification Token:** Live 5-sample run (`23.16%` mean CPU across all Plash/WebKit processes, `735.5 MB`); 28/28 automated tests passing in 13.87s.
+
 ### [2026-12-02] Smooth GPU Image Filtering & Rendering Regression Test
 - **Scope:** `index.html`, `index.personal.html`, `tests/test_viewport_geometry.py`, `CHANGELOG.md`
 - **State Changes:**
